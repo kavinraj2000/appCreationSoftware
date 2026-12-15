@@ -1,0 +1,7 @@
+{
+  "data": [
+    { "id": "electronics", "name": "Electronics", "image": "" },
+    { "id": "fashion", "name": "Fashion", "image": "" },
+    { "id": "home", "name": "Home & Kitchen", "image": "" }
+  ]
+}

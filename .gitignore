@@ -1,0 +1,6 @@
+.dart_tool/
+build/
+releases/
+admin/data/defines.json
+*.jks
+key.properties

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App admin</title>
+<style>
+  :root { --ink:#17212b; --soft:#5b6875; --line:#d9dfe5; --page:#f2f4f6; --card:#fff; --act:#0b5c6b; --act-ink:#fff; --bad:#a82118; --good:#1d6b3c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--page); }
+  button,input,select,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:6px; padding:7px 12px; }
+  button:hover:not(:disabled) { border-color:var(--soft); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.main { background:var(--act); color:var(--act-ink); border-color:var(--act); font-weight:600; }
+  :focus-visible { outline:2px solid var(--act); outline-offset:2px; }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  header h1 { font-size:17px; margin:0 8px 0 0; }
+  header .gap { flex:1; }
+  .brands { display:flex; gap:6px; flex-wrap:wrap; }
+  .brands button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; max-width:1240px; margin:0 auto; padding:20px; align-items:start; }
+  aside { position:sticky; top:76px; display:grid; gap:16px; }
+  section,.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:16px; }
+  .panel { margin:0; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .note { color:var(--soft); font-size:13.5px; margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px 16px; }
+  label.f { display:grid; gap:4px; font-size:13.5px; color:var(--soft); align-content:start; }
+  label.f > input,label.f > select,label.f > textarea { width:100%; color:var(--ink); font-size:15px; border:1px solid #aab4be; border-radius:6px; padding:7px 9px; background:#fff; min-height:38px; }
+  .color { display:flex; gap:6px; }
+  .color input[type=color] { width:46px; height:38px; padding:2px; border:1px solid #aab4be; border-radius:6px; background:#fff; }
+  .color input[type=text] { flex:1; min-width:0; border:1px solid #aab4be; border-radius:6px; padding:7px 9px; color:var(--ink); font-size:15px; }
+  .row { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .name { flex:1; min-width:0; }
+  .row label { display:flex; align-items:center; gap:6px; }
+  input[type=checkbox] { width:18px; height:18px; accent-color:var(--act); }
+  .small { padding:4px 9px; }
+  .block { border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:10px; }
+  .block .head { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+  .block .head strong { flex:1; }
+  .swatches { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .swatches button { display:flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; }
+  .swatches i { display:inline-block; width:22px; height:22px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--line); }
+  .swatches i + i { margin-left:-12px; }
+  label.check { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink); padding-top:20px; }
+  .slide { border:1px dashed var(--line); border-radius:6px; padding:10px; margin:0 0 8px; }
+  .slide .head { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
+  .slide .head strong { flex:1; font-size:13.5px; }
+  .phone .btn { display:inline-block; padding:7px 16px; margin:4px 6px 4px 0; font-size:12px; }
+  .phone .list { display:flex; gap:8px; padding:6px; margin-bottom:6px; } .phone .list i { flex:0 0 46px; height:46px; background:#8885; }
+  .phone .dots { text-align:center; letter-spacing:3px; }
+  label.f small { color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  details summary { cursor:pointer; margin:8px 0; }
+  .adds { display:flex; flex-wrap:wrap; gap:8px; }
+  .icon { display:flex; gap:12px; align-items:center; margin-top:14px; }
+  .icon img,.icon .none { width:56px; height:56px; border-radius:12px; border:1px solid var(--line); }
+  .icon .none { display:grid; place-items:center; color:var(--soft); font-size:12px; }
+  .work { display:grid; gap:10px; }
+  .work .pair { display:flex; gap:8px; }
+  .work select { flex:1; min-width:0; border:1px solid #aab4be; border-radius:6px; padding:7px; background:#fff; }
+  .work .pair button { min-width:84px; }
+  #msg { margin:0; min-height:0; }
+  #msg.bad { color:var(--bad); } #msg.good { color:var(--good); }
+  pre { margin:0; background:#111a22; color:#dbe4ec; border-radius:6px; padding:12px; height:260px; overflow:auto; font:12.5px/1.5 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .files a { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--line); color:var(--act); }
+  .files a span { color:var(--soft); white-space:nowrap; }
+  .phone { border:8px solid #1a1f24; border-radius:26px; height:500px; overflow:hidden; display:flex; flex-direction:column; font-size:13px; }
+  .phone .bar { padding:14px; font-weight:600; font-size:16px; display:flex; justify-content:space-between; }
+  .phone .view { flex:1; overflow:auto; padding:10px; }
+  .phone h3 { font-size:14px; margin:12px 0 6px; }
+  .phone .ban { padding:16px 14px; margin-bottom:8px; } .phone .ban b { display:block; font-size:15px; }
+  .phone .items { display:flex; gap:8px; overflow:hidden; }
+  .phone .item { flex:0 0 96px; overflow:hidden; } .phone .item i { display:block; height:60px; } .phone .item span { display:block; padding:6px; }
+  .phone .chips { display:flex; gap:6px; } .phone .chips span { padding:4px 9px; border:1px solid currentColor; border-radius:8px; }
+  .phone .tabs { display:flex; border-top:1px solid #8884; } .phone .tabs span { flex:1; text-align:center; padding:11px 2px; font-size:11px; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:900px) { .layout { grid-template-columns:minmax(0,1fr); padding:12px; } aside { position:static; } header { position:static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>App admin</h1>
+  <div class="brands" id="brands"></div>
+  <button id="add">+ New app</button>
+  <span class="gap"></span>
+  <span id="dirty" class="note" style="margin:0"></span>
+  <button id="save" class="main">Save</button>
+</header>
+<div class="layout">
+  <main>
+    <form id="form" onsubmit="return false"></form>
+    <section>
+      <h2>Log</h2>
+      <pre id="log" tabindex="0">Click Run or Build. Progress shows here.</pre>
+    </section>
+  </main>
+  <aside>
+    <div class="panel work">
+      <h2 style="margin:0">Run or build</h2>
+      <div class="pair"><select id="device" aria-label="Device"><option value="">Finding devices…</option></select><button id="refresh" aria-label="Find devices again" title="Find devices again">↻</button><button id="run" class="main">Run</button></div>
+      <div class="pair"><select id="format" aria-label="Build type"><option value="apk">APK (release)</option><option value="debug">APK (debug)</option><option value="aab">AAB for Play Store</option></select><button id="build" class="main">Build</button></div>
+      <button id="stop" disabled>Stop</button>
+      <p id="msg" role="status"></p>
+    </div>
+    <div class="panel"><h2>Preview</h2><div class="phone" id="phone"></div><p class="note" style="margin:10px 0 0">A rough sketch. Use Run to see the real app.</p></div>
+    <div class="panel files"><h2>Finished builds</h2><div id="files"></div></div>
+  </aside>
+</div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+function h(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  if (props.style) e.style.cssText = props.style;
+  e.append(...kids.flat().filter((k) => k !== null && k !== undefined));
+  return e;
+}
+async function api(path, data) {
+  let res;
+  try {
+    res = await fetch('/api/' + path, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(data) });
+  } catch { throw new Error('The admin program is closed. Run start-admin.bat again.'); }
+  const out = await res.json();
+  if (!res.ok) throw new Error(out.error || 'Something went wrong.');
+  return out;
+}
+function say(text, kind = '') { $('msg').textContent = text; $('msg').className = kind; }
+
+let state, brand, rows = [], dirty = false, devs = [], working = false;
+
+function setDirty(v) { dirty = v; $('dirty').textContent = v ? 'Not saved' : ''; preview(); }
+const titleOf = (key) => state.features.find((f) => f.key === key)?.title || key;
+
+// ---------- form ----------
+function field(label, obj, key, opt = {}) {
+  let input;
+  const change = () => { obj[key] = opt.type === 'number' ? Number(input.value) : input.value; setDirty(true); };
+  if (opt.options) {
+    input = h('select', {}, opt.options.map(([v, t]) => h('option', { value: v, textContent: t })));
+    input.value = obj[key] ?? ''; input.onchange = () => { change(); opt.after?.(); };
+  } else {
+    input = h(opt.area ? 'textarea' : 'input', { placeholder: opt.hint || '', value: obj[key] ?? '' });
+    if (!opt.area) input.type = opt.type || 'text';
+    input.oninput = change;
+  }
+  return h('label', { className: 'f' }, label, input);
+}
+function colorField(label, obj, key) {
+  const pick = h('input', { type: 'color', value: obj[key], ariaLabel: label + ' picker' });
+  const hex = h('input', { type: 'text', value: obj[key], maxLength: 7, ariaLabel: label });
+  pick.oninput = () => { obj[key] = hex.value = pick.value.toUpperCase(); setDirty(true); };
+  hex.oninput = () => { obj[key] = hex.value; if (/^#[0-9a-f]{6}$/i.test(hex.value)) pick.value = hex.value; setDirty(true); };
+  return h('div', { className: 'f' }, h('label', { className: 'f' }, label), h('div', { className: 'color' }, pick, hex));
+}
+function checkField(label, obj, key, dflt = true) {
+  const input = h('input', { type: 'checkbox', checked: obj[key] ?? dflt });
+  input.onchange = () => { obj[key] = input.checked; setDirty(true); };
+  return h('label', { className: 'check' }, input, label);
+}
+const PRESETS = [['Red & amber', '#E53935', '#FFB300'], ['Blue & teal', '#1565C0', '#00ACC1'], ['Green & lime', '#2E7D32', '#C0CA33'],
+  ['Purple & pink', '#6A1B9A', '#EC407A'], ['Orange & blue', '#EF6C00', '#1976D2'], ['Black & gold', '#212121', '#FFC107'], ['Teal & coral', '#00796B', '#FF7043']];
+function presets(theme) {
+  return h('div', { className: 'swatches' }, PRESETS.map(([name, a, b]) => h('button', { type: 'button', title: name, ariaLabel: 'Use ' + name,
+    onclick: () => { theme.primary = a; theme.secondary = b; drawForm(); setDirty(true); } }, h('i', { style: `background:${a}` }), h('i', { style: `background:${b}` }), name)));
+}
+const box = (title, note, ...kids) => h('section', {}, h('h2', { textContent: title }), note ? h('p', { className: 'note', textContent: note }) : null, kids);
+function move(list, i, by) { const [x] = list.splice(i, 1); list.splice(i + by, 0, x); }
+const arrows = (list, i, after, name) => [[-1, '↑', 'up'], [1, '↓', 'down']].map(([by, sign, word]) => h('button', {
+  type: 'button', className: 'small', textContent: sign, ariaLabel: `Move ${name} ${word}`, disabled: i + by < 0 || i + by >= list.length,
+  onclick: () => { move(list, i, by); after(); },
+}));
+
+function syncRows() {
+  const c = brand.config;
+  c.features = Object.fromEntries(rows.filter((r) => r.key !== 'home').map((r) => [r.key, r.on]));
+  c.nav = rows.filter((r) => r.on && r.tab).map((r) => r.key);
+}
+function featureRows() {
+  const holder = h('div');
+  const draw = () => holder.replaceChildren(...rows.map((r, i) => {
+    const home = r.key === 'home';
+    const on = h('input', { type: 'checkbox', checked: r.on, disabled: home });
+    const tab = h('input', { type: 'checkbox', checked: r.tab, disabled: home || !r.on });
+    const done = () => { syncRows(); draw(); setDirty(true); };
+    on.onchange = () => { r.on = on.checked; if (!r.on) r.tab = false; done(); };
+    tab.onchange = () => { r.tab = tab.checked; done(); };
+    return h('div', { className: 'row' }, h('span', { className: 'name', textContent: titleOf(r.key) }),
+      h('label', {}, on, 'On'), h('label', {}, tab, 'Bottom tab'), arrows(rows, i, done, titleOf(r.key)));
+  }));
+  draw();
+  return holder;
+}
+
+function bannerFields(d, draw) {
+  if (!d.action || Array.isArray(d.action)) d.action = {};
+  const a = d.action;
+  const f = [field('Title', d, 'title'), field('Small text', d, 'subtitle'), field('Image link', d, 'image', { hint: 'https://…' }),
+    field('When tapped', a, 'type', { options: [['', 'Do nothing'], ['feature', 'Open a feature'], ['category', 'Open a category'], ['url', 'Open a link']],
+      after: () => { a.value = a.type === 'feature' ? state.features.find((x) => x.key !== 'home').key : ''; delete a.title; draw(); } })];
+  if (a.type === 'feature') f.push(field('Feature', a, 'value', { options: state.features.filter((x) => x.key !== 'home').map((x) => [x.key, x.title]) }));
+  if (a.type === 'category') f.push(field('Category ID', a, 'value'), field('Page title', a, 'title'));
+  if (a.type === 'url') f.push(field('Link', a, 'value', { hint: 'https://…' }));
+  return f;
+}
+const newSlide = () => ({ title: 'New slide', subtitle: '', image: '', action: {} });
+function carouselFields(d, draw, done) {
+  if (!Array.isArray(d.slides)) d.slides = [];
+  const top = [field('Height (px)', d, 'height', { type: 'number' }), field('Seconds per slide', d, 'interval', { type: 'number' }),
+    checkField('Slide automatically', d, 'autoplay'), checkField('Show dots', d, 'dots')];
+  const slides = d.slides.map((sl, i) => h('div', { className: 'slide', style: 'grid-column:1/-1' },
+    h('div', { className: 'head' }, h('strong', { textContent: 'Slide ' + (i + 1) }), arrows(d.slides, i, done, 'slide ' + (i + 1)),
+      h('button', { type: 'button', className: 'small', textContent: 'Remove', onclick: () => { d.slides.splice(i, 1); done(); } })),
+    h('div', { className: 'grid' }, bannerFields(sl, draw))));
+  return [...top, ...slides, h('div', { style: 'grid-column:1/-1' }, h('button', { type: 'button', textContent: '+ Add slide', onclick: () => { d.slides.push(newSlide()); done(); } }))];
+}
+
+const BLOCKS = {
+  carousel: ['Banner slider', () => ({ slides: [newSlide(), newSlide()], autoplay: true, interval: 4, height: 180, dots: true })],
+  banner: ['Banner', () => ({ title: 'New banner', subtitle: '', image: '', action: {} })],
+  categories: ['Categories', () => ({ title: 'Shop by category' })],
+  products: ['Products', () => ({ title: 'New deals', category: '', limit: 6 })],
+  text: ['Text', () => ({ title: '', body: '' })],
+};
+function homeBlocks() {
+  const holder = h('div');
+  const list = brand.config.home;
+  const draw = () => {
+    const done = () => { draw(); setDirty(true); };
+    holder.replaceChildren(...list.map((s, i) => {
+      const d = s.data, name = BLOCKS[s.type]?.[0] || s.type;
+      let fields = [];
+      if (s.type === 'banner') fields = bannerFields(d, draw);
+      else if (s.type === 'carousel') fields = carouselFields(d, draw, done);
+      else if (s.type === 'products') fields = [field('Title', d, 'title'), field('Category ID (empty = all)', d, 'category'), field('How many', d, 'limit', { type: 'number' }),
+        field('Shown as', d, 'style', { options: [['row', 'Row you swipe sideways'], ['grid', 'Grid (2 columns)']] })];
+      else if (s.type === 'categories') fields = [field('Title', d, 'title')];
+      else if (s.type === 'text') fields = [field('Title', d, 'title'), field('Text', d, 'body', { area: true })];
+      return h('div', { className: 'block' }, h('div', { className: 'head' }, h('strong', { textContent: name }), arrows(list, i, done, name),
+        h('button', { type: 'button', className: 'small', textContent: 'Remove', onclick: () => { list.splice(i, 1); done(); } })), h('div', { className: 'grid' }, fields));
+    }), h('div', { className: 'adds' }, Object.entries(BLOCKS).map(([type, [name, make]]) =>
+      h('button', { type: 'button', textContent: '+ ' + name, onclick: () => { list.push({ type, data: make() }); done(); } }))));
+  };
+  draw();
+  return holder;
+}
+
+// ---------- API mapping ----------
+const API_MODELS = {
+  products: ['Products', { id: 'ID', title: 'Title', image: 'Image', price: 'Price', mrp: 'Original price (MRP)', store: 'Store', category: 'Category', url: 'Buy link' }],
+  categories: ['Categories', { id: 'ID', name: 'Name', image: 'Image' }],
+  coupons: ['Coupons', { title: 'Title', code: 'Code', store: 'Store', url: 'Link' }],
+};
+let detected = null; // last answer from "Detect from API": sample values per model
+function mapDefaults(c) {
+  const m = c.api_map = c.api_map || {};
+  m.params = { page: 'page', limit: 'limit', category: 'category', q: 'q', ...m.params };
+  for (const [k, [, fields]] of Object.entries(API_MODELS)) {
+    m[k] = { path: k, list: '', ...m[k] };
+    m[k].fields = Object.fromEntries(Object.keys(fields).map((f) => [f, m[k].fields?.[f] ?? '']));
+  }
+}
+function apiMapBox() {
+  const c = brand.config, m = c.api_map;
+  const status = h('p', { className: 'note', style: 'margin:0 0 12px' });
+  const detect = h('button', { type: 'button', className: 'main', textContent: 'Detect from API' });
+  detect.onclick = async () => {
+    detect.disabled = true; status.textContent = 'Calling the API…';
+    try {
+      const out = await api('detect/' + brand.id, { api_base: c.api_base, api_map: m });
+      c.api_map = out.api_map; detected = out.report; setDirty(true); drawForm();
+      const bad = Object.entries(out.report).filter(([, r]) => !r.ok);
+      say(bad.length ? 'Some lists could not be read. See the notes below.' : 'Fields detected. Check them, then Save.', bad.length ? 'bad' : 'good');
+    } catch (e) { status.textContent = ''; say(e.message, 'bad'); }
+    detect.disabled = false;
+  };
+  const models = Object.entries(API_MODELS).map(([key, [label, fields]]) => {
+    const x = m[key], rep = detected?.[key];
+    const listId = 'paths-' + key;
+    const inputs = Object.entries(fields).map(([f, name]) => {
+      const i = h('input', { value: x.fields[f] || '', placeholder: '(not used)' });
+      i.setAttribute('list', listId);
+      i.oninput = () => { x.fields[f] = i.value.trim(); setDirty(true); };
+      const sample = rep?.sample?.[x.fields[f]];
+      return h('label', { className: 'f' }, `${name} ←`, i, sample !== undefined ? h('small', { textContent: 'e.g. ' + String(sample).slice(0, 40) }) : null);
+    });
+    return h('div', { className: 'block' }, h('div', { className: 'head' }, h('strong', { textContent: label }),
+      rep ? h('span', { className: 'note', style: 'margin:0', textContent: rep.ok ? `${rep.rows} items read` : rep.error, ariaLive: 'polite' }) : null),
+      h('div', { className: 'grid' }, field('Address after the API address', x, 'path', { hint: key }), field('Where the list is (empty = find it)', x, 'list', { hint: 'data.items' }), inputs),
+      h('datalist', { id: listId }, (rep?.paths || []).map((p) => h('option', { value: p }))));
+  });
+  const q = h('div', { className: 'grid' }, ['page', 'limit', 'category', 'q'].map((k) => field(`Query name for "${k}"`, m.params, k)));
+  return box('API fields', 'Enter the Product API address above, click Detect, and the app learns the JSON shape of your API. Each box says which API field fills which app field. Change any of them by hand if a guess is wrong.',
+    h('div', { className: 'adds', style: 'margin-bottom:12px' }, detect), status, ...models,
+    h('details', {}, h('summary', { textContent: 'Query names the API uses' }), q));
+}
+
+function iconPicker() {
+  const id = brand.id;
+  const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', ariaLabel: 'App icon' });
+  file.onchange = async () => {
+    try {
+      const img = await createImageBitmap(file.files[0]);
+      if (img.width !== img.height || img.width < 192) throw new Error('Use a square image, 512 × 512 is best.');
+      const out = {};
+      for (const size of [48, 72, 96, 144, 192]) {
+        const c = h('canvas', { width: size, height: size }), g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, size, size);
+        out[size] = c.toDataURL('image/png').split(',')[1];
+      }
+      await api('icon/' + id, out);
+      state.brands.find((b) => b.id === id).hasIcon = true;
+      if (brand.id === id) { brand.hasIcon = true; holder.replaceWith(iconPicker()); }
+      say('Icon saved. It is used in the next build.', 'good');
+    } catch (e) { say(e.message, 'bad'); }
+  };
+  const holder = h('div', { className: 'icon' }, brand.hasIcon ? h('img', { src: `/icon/${id}?${Date.now()}`, alt: 'Current app icon' }) : h('div', { className: 'none', textContent: 'No icon' }),
+    h('label', { className: 'f' }, 'App icon (square, 512 × 512)', file));
+  return holder;
+}
+
+function drawForm() {
+  const c = brand.config, b = brand.build;
+  $('form').replaceChildren(
+    box('App', '', h('div', { className: 'grid' }, field('App name', c, 'app_name'), field('Package ID', b, 'app_id', { hint: 'com.company.app' }),
+      field('Version', b, 'version'), field('Build number', b, 'build_number', { type: 'number' })), iconPicker()),
+    box('Colors', 'Pick a ready-made pair, or set your own below.', presets(c.theme), h('div', { className: 'grid' }, colorField('Main color', c.theme, 'primary'), colorField('Second color', c.theme, 'secondary'),
+      field('Mode', c.theme, 'mode', { options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'Same as phone']] }), field('Corner radius', c.theme, 'radius', { type: 'number' }),
+      field('Logo link (optional)', c, 'logo_url', { hint: 'https://…' }))),
+    box('Font', '', h('div', { className: 'grid' },
+      field('Font style', c.theme, 'font', { options: [['default', 'Standard'], ['serif', 'Serif (book style)'], ['mono', 'Typewriter'], ['condensed', 'Narrow'], ['casual', 'Casual']] }),
+      field('Text size', c.theme, 'font_scale', { options: [['0.85', 'Small'], ['1', 'Normal'], ['1.15', 'Large'], ['1.3', 'Extra large']] }))),
+    box('Buttons', '', h('div', { className: 'grid' },
+      field('Button style', c.theme, 'button_style', { options: [['filled', 'Solid color'], ['tonal', 'Soft color'], ['outlined', 'Outline only'], ['elevated', 'Raised with shadow']] }),
+      field('Button shape', c.theme, 'button_shape', { options: [['rounded', 'Rounded (uses corner radius)'], ['pill', 'Pill'], ['square', 'Square']] }),
+      field('Button size', c.theme, 'button_size', { options: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']] }))),
+    box('Product list', 'How products look on Deals, Categories, Search and Wishlist.', h('div', { className: 'grid' },
+      field('Layout', c.catalog, 'layout', { options: [['grid', 'Grid'], ['list', 'List']], after: drawForm }),
+      c.catalog.layout === 'grid' ? field('Columns', c.catalog, 'columns', { options: [['1', '1'], ['2', '2'], ['3', '3']] }) : null,
+      field('Paging', c.catalog, 'pagination', { options: [['scroll', 'Loads more as you scroll'], ['button', '"Load more" button'], ['pages', 'Pages with Previous / Next']] }),
+      field('Products per page', c.catalog, 'page_size', { type: 'number' }))),
+    box('Features', 'Turn features on and choose which ones get a bottom tab. Use the arrows to set the tab order.', featureRows()),
+    box('Home page', 'Blocks show in this order.', homeBlocks()),
+    box('Data', 'Leave both addresses empty to use sample products.', h('div', { className: 'grid' }, field('Product API address', c, 'api_base', { hint: 'https://example.com/api' }),
+      field('Config API (for changes without a new APK)', b, 'config_url', { hint: 'https://example.com/api/app-config' }), field('Currency', c, 'currency'),
+      field('Minimum build (older apps must update)', c, 'min_build', { type: 'number' }), field('Update link', c, 'update_url', { hint: 'Play Store link' }), field('Affiliate notice', c, 'disclosure'))),
+    apiMapBox(),
+  );
+}
+
+// ---------- preview ----------
+function preview() {
+  const c = brand.config, t = c.theme;
+  const ok = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+  const main = ok(t.primary, '#888888');
+  const n = parseInt(main.slice(1), 16), bright = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150;
+  const dark = t.mode === 'dark' || (t.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const on = dark ? '#eee' : bright ? '#000' : '#fff', r = `border-radius:${Math.min(40, Number(t.radius) || 0)}px;`;
+  const soft = `background:${main}33;`;
+  const cat = c.catalog || {}, bs = t.button_style || 'filled';
+  const family = { serif: 'Georgia,serif', mono: 'Consolas,monospace', condensed: '"Arial Narrow",sans-serif', casual: '"Segoe Print","Comic Sans MS",cursive' }[t.font] || 'inherit';
+  const btnR = t.button_shape === 'pill' ? '999px' : t.button_shape === 'square' ? '0' : Math.min(40, Number(t.radius) || 0) + 'px';
+  const btnPad = { small: '4px 12px', large: '10px 20px' }[t.button_size] || '7px 16px';
+  const btnCss = `border-radius:${btnR};padding:${btnPad};` + (bs === 'outlined' ? `border:1px solid ${main};color:${main};` : bs === 'tonal' ? `background:${main}33;` : bs === 'elevated' ? `background:#fff;color:${main};box-shadow:0 2px 4px #0004;` : `background:${main};color:${on};`);
+  const tabs = c.nav.length > 5 ? [...c.nav.slice(0, 4).map(titleOf), 'More'] : c.nav.map(titleOf);
+  const draw = {
+    banner: (d) => [h('div', { className: 'ban', style: soft + r }, h('b', { textContent: d.title }), d.subtitle || '')],
+    text: (d) => [h('h3', { textContent: d.title }), d.body || ''],
+    categories: (d) => [h('h3', { textContent: d.title }), h('div', { className: 'chips' }, ['One', 'Two', 'Three'].map((x) => h('span', { textContent: x })))],
+    carousel: (d) => [h('div', { className: 'ban', style: soft + r + `height:${Math.min(120, (Number(d.height) || 180) / 1.8)}px` }, h('b', { textContent: d.slides?.[0]?.title || '' }), d.slides?.[0]?.subtitle || ''),
+      d.dots !== false && d.slides?.length > 1 ? h('div', { className: 'dots', textContent: '●' + ' ○'.repeat(d.slides.length - 1) }) : ''],
+    products: (d) => [h('h3', { textContent: d.title }), h('div', { className: 'items', style: d.style === 'grid' ? 'flex-wrap:wrap' : '' }, [1, 2, 3].map(() => h('div', { className: 'item', style: soft + r }, h('i', { style: 'background:#8885' }), h('span', { textContent: `${c.currency}599` }))))],
+  };
+  const p = $('phone');
+  p.style.background = dark ? '#16191c' : '#fff'; p.style.color = dark ? '#eee' : '#1b1b1b';
+  p.replaceChildren(h('div', { className: 'bar', style: `background:${dark ? '#16191c' : main};color:${on}` }, h('span', { textContent: c.app_name }), c.features.search && !c.nav.includes('search') ? h('span', { textContent: 'Search', style: 'font-size:12px;font-weight:400' }) : null),
+    h('div', { className: 'view', style: `font-family:${family};font-size:${13 * (Number(t.font_scale) || 1)}px` }, c.home.flatMap((s) => draw[s.type] ? draw[s.type](s.data) : []),
+      h('h3', { textContent: 'Deals page' }),
+      cat.layout === 'list' ? [1, 2].map(() => h('div', { className: 'list', style: soft + r }, h('i'), h('span', { textContent: `${c.currency}599` }))) :
+        h('div', { className: 'items', style: 'flex-wrap:wrap' }, [1, 2, 3, 4].slice(0, Number(cat.columns) >= 3 ? 3 : 2).map(() => h('div', { className: 'item', style: soft + r }, h('i', { style: 'background:#8885' }), h('span', { textContent: `${c.currency}599` })))),
+      h('div', {}, h('span', { className: 'btn', style: btnCss, textContent: cat.pagination === 'pages' ? 'Previous' : cat.pagination === 'button' ? 'Load more' : 'Get this deal' }), cat.pagination === 'pages' ? h('span', { className: 'btn', style: btnCss, textContent: 'Next' }) : '')),
+    tabs.length > 1 ? h('div', { className: 'tabs' }, tabs.map((x, i) => h('span', { textContent: x, style: i === 0 ? `font-weight:700;${soft}` : '' }))) : '');
+}
+
+// ---------- brands ----------
+function drawBrands() {
+  $('brands').replaceChildren(...state.brands.map((b) => {
+    const e = h('button', { textContent: b.config.app_name, onclick: () => { if (b.id !== brand.id && leave()) open(b.id); } });
+    e.setAttribute('aria-pressed', b.id === brand.id);
+    return e;
+  }));
+}
+// Two clicks instead of a pop-up, so nothing is lost by accident.
+let leaveUntil = 0;
+function leave() {
+  if (!dirty || Date.now() < leaveUntil) return true;
+  leaveUntil = Date.now() + 5000;
+  say('You have unsaved changes. Click again to leave without saving.', 'bad');
+  return false;
+}
+function open(id) {
+  brand = structuredClone(state.brands.find((b) => b.id === id));
+  const c = brand.config;
+  if (!Array.isArray(c.nav)) c.nav = ['home'];
+  if (!Array.isArray(c.home)) c.home = [];
+  for (const sec of c.home) if (sec.type === 'products') sec.data.style ||= 'row';
+  mapDefaults(c);
+  c.theme = { font: 'default', font_scale: 1, button_style: 'filled', button_shape: 'rounded', button_size: 'medium', ...c.theme };
+  c.catalog = { layout: 'grid', columns: 2, pagination: 'scroll', page_size: 20, ...c.catalog };
+  if (!c.nav.includes('home')) c.nav.unshift('home');
+  const all = state.features.map((f) => f.key), first = c.nav.filter((k) => all.includes(k));
+  rows = [...first, ...all.filter((k) => !first.includes(k))].map((key) => {
+    const on = key === 'home' || c.features?.[key] === true;
+    return { key, on, tab: on && first.includes(key) };
+  });
+  syncRows(); drawForm(); drawBrands(); setDirty(false);
+}
+async function save() {
+  const out = await api('brand/' + brand.id, { config: brand.config, build: brand.build });
+  state.brands = state.brands.map((b) => b.id === out.brand.id ? out.brand : b);
+  open(brand.id);
+  return out.live;
+}
+const guard = (fn) => async () => { say(''); try { await fn(); } catch (e) { say(e.message, 'bad'); } };
+$('save').onclick = guard(async () => { say(await save() ? 'Saved. The running app is reloading.' : 'Saved.', 'good'); });
+$('add').onclick = () => {
+  if (!leave()) return;
+  const v = { name: '', id: '' };
+  const form = box('New app', 'It starts as a copy of the first app. You can change everything after.', h('div', { className: 'grid' }, field('App name', v, 'name'), field('Short ID (small letters)', v, 'id', { hint: 'mybrand' })),
+    h('div', { className: 'adds', style: 'margin-top:12px' }, h('button', { type: 'button', className: 'main', textContent: 'Create', onclick: guard(async () => {
+      const b = await api('new', v); state.brands.push(b); open(b.id); say('Created.', 'good');
+    }) }), h('button', { type: 'button', textContent: 'Cancel', onclick: () => open(brand.id) })));
+  $('form').replaceChildren(form); dirty = false; $('dirty').textContent = ''; form.querySelector('input').focus();
+};
+
+// ---------- run / build ----------
+async function findDevices() {
+  $('refresh').disabled = true;
+  try {
+    devs = await api('devices');
+    $('device').replaceChildren(...(devs.length ? devs.map((d) => h('option', { value: d.id, textContent: d.name })) : [h('option', { value: '', textContent: 'No device found' })]));
+  } catch (e) { $('device').replaceChildren(h('option', { value: '', textContent: 'No device found' })); say(e.message, 'bad'); }
+  $('refresh').disabled = false; buttons();
+}
+function buttons() { $('run').disabled = working || !$('device').value; $('build').disabled = working; $('stop').disabled = !working; }
+$('refresh').onclick = findDevices;
+$('run').onclick = guard(async () => { await save(); const d = devs.find((x) => x.id === $('device').value); await api('run/' + brand.id, { device: d.id, web: d.web }); await poll(); });
+$('build').onclick = guard(async () => { await save(); await api('build/' + brand.id, { format: $('format').value }); await poll(); });
+$('stop').onclick = guard(async () => { await api('stop', {}); say('Stopping…'); });
+
+function drawFiles() {
+  $('files').replaceChildren(...(state.releases.length ? state.releases.slice(0, 12).map((f) => h('a', { href: '/release/' + encodeURIComponent(f.name) }, f.name, h('span', { textContent: (f.size / 1048576).toFixed(1) + ' MB' }))) : [h('p', { className: 'note', textContent: 'No builds yet.', style: 'margin:0' })]));
+}
+let seen = { n: 0, next: 0, status: '' }, polling = false;
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    const j = await api('job?from=' + seen.next);
+    if (j) {
+      if (j.n !== seen.n) {
+        seen = { n: j.n, next: 0, status: '' }; $('log').textContent = '';
+        polling = false; return await poll();
+      }
+      const box = $('log'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+      if (j.log) { box.append(j.log); if (bottom) box.scrollTop = box.scrollHeight; }
+      seen.next = j.next;
+      working = j.status === 'running';
+      const name = state.brands.find((b) => b.id === j.client)?.config.app_name || j.client;
+      if (working) say(`${name}: ${j.step}…`);
+      else if (j.status !== seen.status) {
+        if (j.status === 'done') say(j.file ? `${name} is ready: ${j.file}` : 'The app was closed.', 'good');
+        else say(j.status === 'stopped' ? 'Stopped.' : j.message, j.status === 'stopped' ? '' : 'bad');
+        const fresh = await api('state');
+        state.releases = fresh.releases; drawFiles();
+        const now = fresh.brands.find((b) => b.id === j.client), mine = state.brands.find((b) => b.id === j.client);
+        if (now && mine) {
+          mine.build = now.build;
+          if (brand.id === j.client) { brand.build.build_number = now.build.build_number; if (!dirty) open(brand.id); else drawForm(); }
+        }
+      }
+      seen.status = j.status;
+      buttons();
+    }
+  } catch (e) { say(e.message, 'bad'); }
+  polling = false;
+}
+window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+(async () => {
+  try { state = await api('state'); } catch (e) { say(e.message, 'bad'); return; }
+  open(state.brands[0].id); drawFiles(); await poll(); buttons(); findDevices();
+  setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>

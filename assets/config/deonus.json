@@ -1,0 +1,69 @@
+{
+  "client": "deonus",
+  "app_name": "Deonus",
+  "logo_url": "",
+  "api_base": "",
+  "currency": "₹",
+  "min_build": 1,
+  "update_url": "",
+  "disclosure": "We may earn a commission when you buy through our links.",
+  "theme": {
+    "mode": "dark",
+    "primary": "#2E7D32",
+    "secondary": "#F9A825",
+    "radius": 6,
+    "font": "default",
+    "font_scale": 1,
+    "button_style": "outlined",
+    "button_shape": "square",
+    "button_size": "large"
+  },
+  "features": {
+    "deals": true,
+    "categories": false,
+    "coupons": true,
+    "wishlist": false,
+    "search": false
+  },
+  "nav": [
+    "home",
+    "coupons",
+    "deals"
+  ],
+  "home": [
+    {
+      "type": "text",
+      "data": {
+        "title": "Welcome to Deonus",
+        "body": "Coupons first, deals next."
+      }
+    },
+    {
+      "type": "banner",
+      "data": {
+        "title": "Fresh coupons",
+        "subtitle": "Copy the code and save",
+        "image": "",
+        "action": {
+          "type": "feature",
+          "value": "coupons"
+        }
+      }
+    },
+    {
+      "type": "products",
+      "data": {
+        "title": "Picked for you",
+        "category": "",
+        "limit": 6,
+        "style": "row"
+      }
+    }
+  ],
+  "catalog": {
+    "layout": "grid",
+    "columns": 3,
+    "pagination": "pages",
+    "page_size": 12
+  }
+}

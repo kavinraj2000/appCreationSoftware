@@ -1,0 +1,96 @@
+{
+  "client": "roobai",
+  "app_name": "Roobai",
+  "logo_url": "",
+  "api_base": "",
+  "currency": "₹",
+  "min_build": 1,
+  "update_url": "",
+  "disclosure": "We may earn a commission when you buy through our links.",
+  "theme": {
+    "mode": "system",
+    "primary": "#E53935",
+    "secondary": "#FFB300",
+    "radius": 12,
+    "font": "default",
+    "font_scale": 1,
+    "button_style": "filled",
+    "button_shape": "rounded",
+    "button_size": "medium"
+  },
+  "features": {
+    "deals": true,
+    "categories": true,
+    "coupons": true,
+    "wishlist": true,
+    "search": true
+  },
+  "nav": [
+    "home",
+    "deals",
+    "categories",
+    "coupons",
+    "wishlist"
+  ],
+  "home": [
+    {
+      "type": "carousel",
+      "data": {
+        "slides": [
+          {
+            "title": "Today's best deals",
+            "subtitle": "New prices added all day",
+            "image": "",
+            "action": {
+              "type": "feature",
+              "value": "deals"
+            }
+          },
+          {
+            "title": "Coupons are live",
+            "subtitle": "Save more on every order",
+            "image": "",
+            "action": {
+              "type": "feature",
+              "value": "coupons"
+            }
+          }
+        ],
+        "autoplay": true,
+        "interval": 4,
+        "height": 170,
+        "dots": true
+      }
+    },
+    {
+      "type": "categories",
+      "data": {
+        "title": "Shop by category"
+      }
+    },
+    {
+      "type": "products",
+      "data": {
+        "title": "Hot deals",
+        "category": "",
+        "limit": 6,
+        "style": "row"
+      }
+    },
+    {
+      "type": "products",
+      "data": {
+        "title": "Electronics",
+        "category": "electronics",
+        "limit": 6,
+        "style": "row"
+      }
+    }
+  ],
+  "catalog": {
+    "layout": "grid",
+    "columns": 2,
+    "pagination": "scroll",
+    "page_size": 20
+  }
+}

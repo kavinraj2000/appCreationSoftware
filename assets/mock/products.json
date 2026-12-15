@@ -1,0 +1,11 @@
+{
+  "data": [
+    { "id": 1, "title": "Sample wireless earbuds", "image": "", "price": 1299, "mrp": 3999, "store": "Demo Store", "category": "electronics", "url": "https://example.com/p/1" },
+    { "id": 2, "title": "Sample 20000 mAh power bank", "image": "", "price": 1599, "mrp": 2999, "store": "Demo Store", "category": "electronics", "url": "https://example.com/p/2" },
+    { "id": 3, "title": "Sample 43-inch smart TV", "image": "", "price": 21990, "mrp": 39990, "store": "Demo Store", "category": "electronics", "url": "https://example.com/p/3" },
+    { "id": 4, "title": "Sample cotton shirt", "image": "", "price": 599, "mrp": 1499, "store": "Demo Fashion", "category": "fashion", "url": "https://example.com/p/4" },
+    { "id": 5, "title": "Sample running shoes", "image": "", "price": 1799, "mrp": 3499, "store": "Demo Fashion", "category": "fashion", "url": "https://example.com/p/5" },
+    { "id": 6, "title": "Sample non-stick pan", "image": "", "price": 749, "mrp": 1295, "store": "Demo Home", "category": "home", "url": "https://example.com/p/6" },
+    { "id": 7, "title": "Sample mixer grinder", "image": "", "price": 2499, "mrp": 4999, "store": "Demo Home", "category": "home", "url": "https://example.com/p/7" }
+  ]
+}

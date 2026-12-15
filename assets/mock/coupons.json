@@ -1,0 +1,6 @@
+{
+  "data": [
+    { "id": 1, "title": "Sample: 10% off electronics", "code": "DEMO10", "store": "Demo Store", "url": "https://example.com/c/1" },
+    { "id": 2, "title": "Sample: flat 200 off fashion", "code": "DEMO200", "store": "Demo Fashion", "url": "https://example.com/c/2" }
+  ]
+}

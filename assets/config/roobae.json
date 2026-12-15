@@ -1,0 +1,56 @@
+{
+  "client": "roobae",
+  "app_name": "Roobae",
+  "logo_url": "",
+  "api_base": "",
+  "currency": "₹",
+  "min_build": 1,
+  "update_url": "",
+  "disclosure": "We may earn a commission when you buy through our links.",
+  "theme": {
+    "mode": "light",
+    "primary": "#1565C0",
+    "secondary": "#00ACC1",
+    "radius": 20,
+    "font": "serif",
+    "font_scale": 1,
+    "button_style": "tonal",
+    "button_shape": "pill",
+    "button_size": "medium"
+  },
+  "features": {
+    "deals": true,
+    "categories": true,
+    "coupons": false,
+    "wishlist": true,
+    "search": true
+  },
+  "nav": [
+    "home",
+    "deals",
+    "categories",
+    "wishlist"
+  ],
+  "home": [
+    {
+      "type": "categories",
+      "data": {
+        "title": "Categories"
+      }
+    },
+    {
+      "type": "products",
+      "data": {
+        "title": "Latest offers",
+        "category": "",
+        "limit": 8
+      }
+    }
+  ],
+  "catalog": {
+    "layout": "list",
+    "columns": 2,
+    "pagination": "button",
+    "page_size": 10
+  }
+}
